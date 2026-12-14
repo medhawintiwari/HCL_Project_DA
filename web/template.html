@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCL Project · People analytics</title>
+<style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+__STYLE__
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="m2 23 15 8 15-8-5-2.7-10 5.4-10-5.4Z" fill="#0d9488"/><path d="m2 16 15 8 15-8-5-2.7-10 5.4-10-5.4Z" fill="#38bdf8"/><path d="m2 9 15 8 15-8-15-8Z" fill="#5eead4"/></svg>HCL Project</div>
+<nav aria-label="Reports"></nav>
+<div class="status"><span></span>Sample data</div>
+<button class="export" id="export"></button>
+</div></header>
+<main class="wrap">
+<section class="heading"><div><h1></h1><div id="subtitle"></div></div><div class="filters" id="filters"></div></section>
+<div id="active"></div><div id="view"></div>
+<footer>HCL Project &nbsp; / &nbsp; People analytics <span>Fictional education company &nbsp; · &nbsp; INR &nbsp; · &nbsp; L = lakh &nbsp; · &nbsp; Cr = crore</span></footer>
+</main>
+<dialog aria-labelledby="drawerTitle" id="drawer"></dialog>
+<div id="tooltip" role="tooltip"></div>
+<script>
+const {people,audit,months,bands}=__DATA__;
+__JS__
+</script></body></html>

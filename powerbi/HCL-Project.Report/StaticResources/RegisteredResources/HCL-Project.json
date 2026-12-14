@@ -1,0 +1,14 @@
+{
+  "name": "HCL Project",
+  "dataColors": [
+    "#365FF4",
+    "#09AF9B",
+    "#8959E9",
+    "#F09831",
+    "#F06781",
+    "#289FD5"
+  ],
+  "foreground": "#142039",
+  "background": "#FFFFFF",
+  "tableAccent": "#365FF4"
+}

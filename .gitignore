@@ -1,0 +1,9 @@
+.work/
+__pycache__/
+*.pyc
+.pbi/
+*.zip
+.DS_Store
+*.log
+
+tmp/pdfs/
