@@ -1,41 +1,89 @@
-"""Check the embedded Power Query payload and report bindings without starting Desktop."""
-from pathlib import Path
-import json, csv, zlib, base64, re
-root=Path(__file__).resolve().parents[1]
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
+"""Validate the Power BI (.pbip) model payload, page layout bounds, and visual field bindings."""
 
-bi=root/'powerbi'
-report=bi/read(bi/'HCL-Project.pbip')['artifacts'][0]['report']['path']
-model=(report/read(report/'definition.pbir')['datasetReference']['byPath']['path']).resolve()
-table=read(model/'model.bim')['model']['tables'][0]
-source=table['partitions'][0]['source']['expression']
-data=re.search(r'Binary.FromText\("([^"]+)"',source[1]).group(1)
-records=json.loads(zlib.decompress(base64.b64decode(data),-15))
-with (root/'data/employees.csv').open(encoding='utf-8') as f:
-    expected=list(csv.DictReader(f))
-assert len(records)==len(expected)==1258
-fields={c['name'] for c in table['columns']+table['measures']}
-assert len(fields)==len(table['columns'])+len(table['measures'])
-for row,p in zip(records,expected):
-    d=p['hire_date']
-    assert row==[p[k] for k in ['employee_id','employee_name','department','job_title','hire_date','annual_inr',
-                                'band_id','salary_band','salary_rank','dense_rank']]+[
-                                    d[:4],d[:4]+' Q'+str((int(d[5:7])+2)//3),d[:7]]
-pages=report/'definition/pages'
-count=0
-for key in read(pages/'pages.json')['pageOrder']:
-    page=read(pages/key/'page.json')
-    assert key==page['name']
-    for path in (pages/key/'visuals').glob('*/visual.json'):
-        obj=read(path)
-        pos=obj['position']
-        assert pos['x']+pos['width']<=page['width'] and pos['y']+pos['height']<=page['height']
-        for role in obj['visual'].get('query',{}).get('queryState',{}).values():
-            for p in role['projections']:
-                field=next(iter(p['field'].values()))
-                assert field['Expression']['SourceRef']['Entity']==table['name']
-                assert field['Property'] in fields
-        count+=1
-assert count==23
-print('PASS | Embedded roster, page order, visual bounds and all 23 visual bindings')
+import base64
+import csv
+import json
+from pathlib import Path
+import re
+from typing import Any
+import zlib
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_json(file_path: Path) -> Any:
+    """Parse UTF-8 JSON from disk."""
+    return json.loads(file_path.read_text(encoding="utf-8"))
+
+
+def verify_powerbi_project() -> None:
+    pbi_dir = PROJECT_ROOT / "powerbi"
+    pbip_meta = load_json(pbi_dir / "HCL-Project.pbip")
+    report_dir = pbi_dir / pbip_meta["artifacts"][0]["report"]["path"]
+    model_rel_path = load_json(report_dir / "definition.pbir")["datasetReference"]["byPath"]["path"]
+    model_dir = (report_dir / model_rel_path).resolve()
+
+    roster_table = load_json(model_dir / "model.bim")["model"]["tables"][0]
+    m_lines = roster_table["partitions"][0]["source"]["expression"]
+    b64_payload = re.search(r'Binary\.FromText\("([^"]+)"', m_lines[1]).group(1)
+    decoded_rows = json.loads(zlib.decompress(base64.b64decode(b64_payload), wbits=-15))
+
+    with (PROJECT_ROOT / "data" / "employees.csv").open(encoding="utf-8") as handle:
+        csv_employees = list(csv.DictReader(handle))
+
+    assert len(decoded_rows) == len(csv_employees) == 1258
+
+    model_fields = {item["name"] for item in roster_table["columns"] + roster_table["measures"]}
+    assert len(model_fields) == len(roster_table["columns"]) + len(roster_table["measures"])
+
+    base_keys = (
+        "employee_id",
+        "employee_name",
+        "department",
+        "job_title",
+        "hire_date",
+        "annual_inr",
+        "band_id",
+        "salary_band",
+        "salary_rank",
+        "dense_rank",
+    )
+    for embedded_row, csv_row in zip(decoded_rows, csv_employees):
+        hire_dt = csv_row["hire_date"]
+        qtr = (int(hire_dt[5:7]) + 2) // 3
+        expected_row = [csv_row[k] for k in base_keys] + [
+            hire_dt[:4],
+            f"{hire_dt[:4]} Q{qtr}",
+            hire_dt[:7],
+        ]
+        assert embedded_row == expected_row
+
+    pages_root = report_dir / "definition" / "pages"
+    visual_count = 0
+
+    for page_id in load_json(pages_root / "pages.json")["pageOrder"]:
+        page_def = load_json(pages_root / page_id / "page.json")
+        assert page_id == page_def["name"]
+
+        for visual_file in (pages_root / page_id / "visuals").glob("*/visual.json"):
+            vis_def = load_json(visual_file)
+            pos = vis_def["position"]
+            assert pos["x"] + pos["width"] <= page_def["width"]
+            assert pos["y"] + pos["height"] <= page_def["height"]
+
+            query_state = vis_def["visual"].get("query", {}).get("queryState", {})
+            for role_data in query_state.values():
+                for proj in role_data["projections"]:
+                    field_ref = next(iter(proj["field"].values()))
+                    assert field_ref["Expression"]["SourceRef"]["Entity"] == roster_table["name"]
+                    assert field_ref["Property"] in model_fields
+
+            visual_count += 1
+
+    assert visual_count == 23
+    print("PASS | Verified embedded Power Query payload, page order, visual bounds, and all 23 bindings")
+
+
+if __name__ == "__main__":
+    verify_powerbi_project()

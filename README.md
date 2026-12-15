@@ -1,21 +1,29 @@
-# HCL Project | Salary and Hiring Trends by Department
+# HCL Project — Departmental Compensation & Hiring Analytics
 
-## Student Information
+## Author Details
 
 - **Name:** Medhawin Tiwari
 - **Roll Number:** 2500320100712
 - **Branch / Section:** CSE21
 
-## Problem & Project Overview
+## Project Summary
 
-This analytics project examines how an education organization can compare compensation costs across teams, identify peak hiring periods, and rank employee salaries consistently when multiple individuals earn the same pay.
+This data analytics project explores departmental payroll concentration, seasonal recruitment patterns, and tie-aware employee salary rankings across an educational organization.
 
-The dataset represents a fictional roster of Indian employees as of **31 December 2025**. Every employee name, joining date, and salary entry is synthetically created for demonstration purposes and is not meant to reflect actual industry salary benchmarks.
+The underlying dataset models a synthetic workforce roster in India with a snapshot cutoff of **31 December 2025**. Employee names, hiring dates, and annual compensation values are artificially generated solely for analytical demonstration and do not represent real-world pay benchmarks.
 
-## Usage
+## Repository Layout
 
-Open [Dashboard.html](Dashboard.html) in any modern web browser to interact with the offline report (Overview, Salary ranks, and Data quality tabs), apply filters by department, hire year, time period, or salary band, and download filtered data as CSV files.
+- `scripts/` — Python data cleaning (`clean.py`), SQL loader generator (`load_sql.py`), Power BI builder (`powerbi.py`), PDF generator (`report.py`), and HTML bundler (`build.py`)
+- `sql/` — Oracle star-schema DDL, seed inserts, analytical views, and validation queries
+- `web/` & `Dashboard.html` — Self-contained interactive offline web dashboard
+- `powerbi/` — Power BI Desktop `.pbip` semantic model and three-page report
+- `tests/` — Automated verification checks for CSV integrity, SQL views, Power BI bindings, and browser UI
 
-## Output
+## Getting Started
 
-![Overview with salary bands, monthly hires and department comparison](docs/overview.png)
+Open [Dashboard.html](Dashboard.html) directly in any modern browser to explore the offline dashboard (Overview, Salary ranks, and Data quality views), filter by department, hire year, period, or salary band, and export filtered results to CSV.
+
+## Preview
+
+![Workforce compensation and hiring overview dashboard](docs/overview.png)
